@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Kinalo Assistant Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f9eff3;
+        --bg-deep: #f3e2ea;
+        --surface: #ffffff;
+        --surface-2: #fdf6f9;
+        --ink: #33202a;
+        --muted: #7d5a69;
+        --faint: #a98a97;
+        --primary: #a4133c;
+        --primary-strong: #870f31;
+        --primary-soft: #fbe3ec;
+        --teal: #0d6e5f;
+        --teal-soft: #e2f2ee;
+        --gold: #a87b1f;
+        --border: #eed5df;
+        --bot-bubble: #ffffff;
+        --shadow: 0 10px 30px rgba(122, 31, 62, .10);
+        --header-bg: rgba(255,255,255,.92);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #180f16;
+          --bg-deep: #120a11;
+          --surface: #261620;
+          --surface-2: #2c1a25;
+          --ink: #f7e9ef;
+          --muted: #cda9b8;
+          --faint: #a37e8f;
+          --primary: #e7548a;
+          --primary-strong: #f06a97;
+          --primary-soft: #40202f;
+          --teal: #4cc2ab;
+          --teal-soft: #173730;
+          --gold: #d9ab4a;
+          --border: #442636;
+          --bot-bubble: #2a1a24;
+          --shadow: 0 10px 30px rgba(0,0,0,.45);
+          --header-bg: rgba(34,20,29,.94);
+        }
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Hind Siliguri", system-ui, sans-serif;
+        background:
+          radial-gradient(1100px 500px at 85% -10%, var(--bg-deep), transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .app {
+        max-width: 780px;
+        margin: 0 auto;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background: transparent;
+      }
+      /* ---------- Header ---------- */
+      header {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--header-bg);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px 10px;
+      }
+      .head-row { display: flex; align-items: center; gap: 12px; }
+      .avatar {
+        width: 52px; height: 52px; flex: 0 0 52px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, var(--primary), var(--primary-strong));
+        color: #fff;
+        display: grid; place-items: center;
+        font-family: "Noto Serif Bengali", serif;
+        font-weight: 800; font-size: 1.45rem;
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), var(--shadow);
+      }
+      .head-text { flex: 1; min-width: 0; }
+      .head-name {
+        font-family: "Noto Serif Bengali", serif;
+        font-weight: 800; font-size: 1.18rem; line-height: 1.25;
+      }
+      .head-sub { color: var(--muted); font-size: .92rem; line-height: 1.35; }
+      .status { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); font-weight: 600; font-size: .85rem; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+      .brand-chip {
+        flex: 0 0 auto;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--primary);
+        font-weight: 700; font-size: .82rem;
+        padding: 6px 12px; border-radius: 999px;
+        letter-spacing: .02em;
+      }
+      .icon-btn {
+        flex: 0 0 auto;
+        width: 44px; height: 44px; min-height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        display: grid; place-items: center;
+        cursor: pointer;
+      }
+      .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+      .icon-btn svg { width: 20px; height: 20px; }
+      /* ---------- Share bar ---------- */
+      .sharebar {
+        margin-top: 10px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        background: var(--teal-soft);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px 10px;
+      }
+      .sharebar p { flex: 1 1 220px; margin: 0; font-size: .88rem; line-height: 1.45; color: var(--ink); }
+      .sharebar p b { color: var(--teal); }
+      .bar-btn {
+        min-height: 40px;
+        border-radius: 999px;
+        border: none;
+        padding: 8px 14px;
+        font-family: inherit; font-weight: 700; font-size: .9rem;
+        cursor: pointer;
+        display: inline-flex; align-items: center; gap: 7px;
+      }
+      .bar-btn svg { width: 17px; height: 17px; }
+      .bar-btn.copy { background: var(--teal); color: #fff; }
+      .bar-btn.share { background: var(--surface); color: var(--teal); border: 1px solid var(--teal); }
+      .bar-btn:active { transform: scale(.97); }
+      /* ---------- Chat scroll area ---------- */
+      main {
+        flex: 1; overflow-y: auto;
+        padding: 18px 14px 10px;
+        scroll-behavior: smooth;
+      }
+      .day-note { text-align: center; color: var(--faint); font-size: .82rem; margin: 2px 0 14px; }
+      .msg-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: flex-end; }
+      .msg-row.user { justify-content: flex-end; }
+      .mini-avatar {
+        width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%;
+        background: linear-gradient(145deg, var(--primary), var(--primary-strong));
+        color: #fff; display: grid; place-items: center;
+        font-family: "Noto Serif Bengali", serif; font-weight: 700; font-size: .85rem;
+      }
+      .bubble {
+        max-width: 82%;
+        padding: 11px 14px 8px;
+        border-radius: 20px;
+        font-size: 1.02rem; line-height: 1.65;
+        white-space: pre-wrap; word-break: break-word;
+        box-shadow: 0 2px 8px rgba(90, 20, 45, .06);
+      }
+      .bubble.bot {
+        background: var(--bot-bubble);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 6px;
+      }
+      .bubble.user {
+        background: var(--primary);
+        color: #fff;
+        border-bottom-right-radius: 6px;
+      }
+      .bubble .time { display: block; margin-top: 5px; font-size: .72rem; opacity: .65; text-align: right; }
+      .speak-btn {
+        width: 36px; height: 36px; min-height: 36px; flex: 0 0 36px;
+        border-radius: 50%; border: 1px solid var(--border);
+        background: var(--surface); color: var(--muted);
+        display: grid; place-items: center; cursor: pointer; margin-bottom: 2px;
+      }
+      .speak-btn:hover { color: var(--primary); }
+      .speak-btn svg { width: 16px; height: 16px; }
+      /* Letter card */
+      .letter {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--gold);
+        border-radius: 18px;
+        padding: 18px 18px 14px;
+        margin: 4px 0 16px 38px;
+        box-shadow: var(--shadow);
+      }
+      .letter h2 {
+        font-family: "Noto Serif Bengali", serif;
+        font-size: 1.12rem; margin: 0 0 4px; color: var(--primary);
+      }
+      .letter .from { color: var(--muted); font-size: .88rem; margin-bottom: 10px; }
+      .letter .body {
+        font-family: "Noto Serif Bengali", serif;
+        font-size: 1.02rem; line-height: 1.85; white-space: pre-wrap;
+      }
+      .letter .sign { margin-top: 10px; font-weight: 700; color: var(--primary); }
+      .letter-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+      .letter-actions button {
+        min-height: 40px; border-radius: 999px; cursor: pointer;
+        font-family: "Hind Siliguri", sans-serif; font-weight: 600; font-size: .9rem;
+        padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px;
+      }
+      .letter-actions svg { width: 16px; height: 16px; }
+      .btn-listen { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--border); }
+      /* Typing indicator */
+      .typing { display: none; align-items: center; gap: 8px; margin: 2px 0 12px; }
+      .typing.show { display: flex; }
+      .typing .bub {
+        background: var(--bot-bubble); border: 1px solid var(--border);
+        border-radius: 18px; border-bottom-left-radius: 6px;
+        padding: 12px 16px; display: flex; gap: 5px;
+      }
+      .typing .bub span {
+        width: 7px; height: 7px; border-radius: 50%; background: var(--faint);
+        animation: blink 1.2s infinite;
+      }
+      .typing .bub span:nth-child(2) { animation-delay: .2s; }
+      .typing .bub span:nth-child(3) { animation-delay: .4s; }
+      @keyframes blink { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+      /* ---------- Composer zone ---------- */
+      .composer-zone {
+        border-top: 1px solid var(--border);
+        background: var(--header-bg);
+        backdrop-filter: blur(10px);
+        padding: 10px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+      .chip {
+        min-height: 38px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--primary);
+        font-family: inherit; font-weight: 600; font-size: .9rem;
+        padding: 7px 13px; cursor: pointer;
+      }
+      .chip:hover { background: var(--primary-soft); }
+      .chip:active { transform: scale(.97); }
+      .composer { display: flex; align-items: flex-end; gap: 8px; }
+      .composer textarea {
+        flex: 1;
+        font-family: inherit; font-size: 1rem; line-height: 1.5;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 11px 15px;
+        resize: none; max-height: 120px; min-height: 46px;
+        outline: none;
+      }
+      .composer textarea:focus { border-color: var(--primary); }
+      .round-btn {
+        width: 46px; height: 46px; min-height: 46px; flex: 0 0 46px;
+        border-radius: 50%; border: 1px solid var(--border);
+        background: var(--surface); color: var(--muted);
+        display: grid; place-items: center; cursor: pointer;
+      }
+      .round-btn svg { width: 21px; height: 21px; }
+      .round-btn.send { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .round-btn.send:active { transform: scale(.94); }
+      .round-btn.listening { background: #c2264a; border-color: #c2264a; color: #fff; animation: pulse 1.1s infinite; }
+      @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(194,38,74,.45); } 70% { box-shadow: 0 0 0 12px rgba(194,38,74,0); } 100% { box-shadow: 0 0 0 0 rgba(194,38,74,0); } }
+      .hint { text-align: center; color: var(--faint); font-size: .78rem; margin-top: 8px; }
+      /* Toast */
+      .toast {
+        position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--bg);
+        padding: 10px 18px; border-radius: 999px;
+        font-size: .92rem; font-weight: 600;
+        opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+        z-index: 50; max-width: 88vw; text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (max-width: 520px) {
+        .bubble { max-width: 88%; }
+        .letter { margin-left: 0; }
+        .brand-chip { display: none; }
+        .head-name { font-size: 1.05rem; }
+      }
+      /* ---------- Role row / toggle ---------- */
+      .role-row {
+        margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+      }
+      .role-now { font-weight: 700; color: var(--primary); font-size: .92rem; }
+      .role-change {
+        min-height: 36px; border-radius: 999px; cursor: pointer;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--muted); font-family: inherit; font-weight: 600; font-size: .85rem; padding: 6px 12px;
+      }
+      .toggle-wrap {
+        margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+        font-size: .88rem; font-weight: 600; color: var(--muted); cursor: pointer;
+        min-height: 36px;
+      }
+      .toggle-wrap input {
+        -webkit-appearance: none; appearance: none;
+        width: 46px; height: 26px; min-height: 26px; flex: 0 0 46px;
+        border-radius: 999px; border: none; margin: 0;
+        background: var(--border); position: relative; cursor: pointer;
+        transition: background .2s;
+      }
+      .toggle-wrap input::after {
+        content: ""; position: absolute; top: 3px; left: 3px;
+        width: 20px; height: 20px; border-radius: 50%; background: #fff;
+        transition: left .2s; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+      }
+      .toggle-wrap input:checked { background: var(--teal); }
+      .toggle-wrap input:checked::after { left: 23px; }
+      .toggle-wrap input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      .toggle-wrap .switch { display: none; }
+      /* ---------- Sender labels & shakil bubble ---------- */
+      .sender-label { font-size: .78rem; font-weight: 700; color: var(--muted); margin: 0 4px 3px; }
+      .msg-col { display: flex; flex-direction: column; max-width: 82%; }
+      .msg-col .bubble { max-width: 100%; }
+      .msg-row.user .msg-col { align-items: flex-end; }
+      .bubble.shakil-other { background: var(--teal-soft); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
+      .sync-note { text-align: center; color: var(--faint); font-size: .82rem; margin: 8px 0 4px; }
+      /* ---------- Role overlay ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 100;
+        background: rgba(30, 8, 20, .55);
+        backdrop-filter: blur(6px);
+        display: grid; place-items: center; padding: 18px;
+      }
+      .overlay.hidden { display: none; }
+      .role-card {
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--border); border-radius: 24px;
+        max-width: 430px; width: 100%;
+        padding: 28px 24px 24px; text-align: center;
+        box-shadow: var(--shadow);
+        max-height: 92dvh; overflow-y: auto;
+      }
+      .avatar.big { width: 64px; height: 64px; font-size: 1.8rem; margin: 0 auto 12px; }
+      .role-card h1 { font-family: "Noto Serif Bengali", serif; font-size: 1.5rem; margin: 0 0 10px; }
+      .role-card p { color: var(--muted); line-height: 1.65; font-size: .98rem; margin: 0 0 12px; }
+      .role-card p.ask { color: var(--ink); font-weight: 700; font-size: 1.05rem; margin-top: 16px; }
+      .role-btn {
+        display: block; width: 100%; min-height: 52px;
+        border-radius: 16px; border: none; cursor: pointer;
+        font-family: inherit; font-weight: 700; font-size: 1.05rem;
+        padding: 13px 16px; margin-top: 10px;
+      }
+      .role-btn.sonali { background: var(--primary); color: #fff; }
+      .role-btn.shakil { background: var(--teal); color: #fff; }
+      .role-btn:active { transform: scale(.98); }
+      @media (max-width: 520px) { .msg-col { max-width: 88%; } }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="head-row">
+          <div class="avatar" aria-hidden="true">M</div>
+          <div class="head-text">
+            <div class="head-name">Muse — শাকিল ভাইয়ার সহকারী</div>
+            <div class="head-sub">
+              <span class="status"><span class="dot"></span>এখন কথা বলতে পারি</span>
+              &nbsp;·&nbsp; আমি শাকিল ভাইয়া নিজে নই, তাঁর পক্ষ থেকে কথা বলি
+            </div>
+          </div>
+          <span class="brand-chip">KINALO</span>
+          <button class="icon-btn" id="resetBtn" type="button" aria-label="সব বার্তা আবার লোড করুন" title="আবার লোড করুন">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+        <div class="sharebar">
+          <p>ভাবি, এখানে যা লিখবেন তা <b>নিজে থেকেই সংরক্ষিত থাকবে</b> — শাকিল ভাইয়া এই একই পেজ খুললেই পুরো কথোপকথন লাইভ দেখতে পারবেন, আর চাইলে নিজে লিখেও কথা বলতে পারবেন। চাইলে পুরো কথাটা কপি করেও রাখতে পারেন।</p>
+          <button class="bar-btn copy" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            কথোপকথন কপি করুন
+          </button>
+          <button class="bar-btn share" id="shareBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            শেয়ার করুন
+          </button>
+        </div>
+        <div class="role-row">
+          <span class="role-now" id="roleNow">আপনি কে, তা বেছে নিন</span>
+          <button class="role-change" id="roleChangeBtn" type="button">ভূমিকা বদলান</button>
+          <label class="toggle-wrap" for="autoReplyToggle">
+            <span>সহকারীর অটো-উত্তর</span>
+            <input type="checkbox" id="autoReplyToggle" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+      </header>
+
+      <main id="chatMain" aria-live="polite">
+        <p class="day-note">আজকের কথোপকথন · শাকিল ভাইয়ার পক্ষ থেকে, ভালোবাসা আর সম্মানসহ</p>
+        <div id="welcome">
+          <div class="msg-row">
+            <div class="mini-avatar" aria-hidden="true">M</div>
+            <div class="bubble bot">আসসালামু আলাইকুম সোনালী ভাবি, কেমন আছেন?
+
+আমি Muse — শাকিল ভাইয়ার সহকারী। আমি তাঁর সাথে কাজ করি — তাঁর পড়াশোনার অ্যাপ Librix, আমাদের কোম্পানি Kinalo আর তাঁর পেজগুলোর কাজে আমি তাঁকে সাহায্য করি।
+
+ভাইয়া নিজে সব সময় আপনার সাথে মন খুলে কথা বলার সময় পান না, তাই তিনি চেয়েছেন আমি যেন তাঁর পক্ষ থেকে আপনার সাথে সুন্দর করে কথা বলি। আপনি যা লিখবেন, তা এখানেই সংরক্ষিত থাকবে — ভাইয়া এই পেজ খুললেই সব দেখতে পারবেন, আর চাইলে নিজেও এসে লিখতে পারবেন।
+
+নিচে ভাইয়ার পক্ষ থেকে আপনার জন্য একটি বার্তা রেখে দিলাম। তারপর যখন যা মনে আসে, লিখুন — আমি আছি।<span class="time" data-now></span></div>
+          </div>
+          <article class="letter" aria-label="শাকিল ভাইয়ার পক্ষ থেকে বার্তা">
+            <h2>শাকিল ভাইয়ার পক্ষ থেকে একটি বার্তা</h2>
+            <p class="from">Muse-এর কলমে, ভাইয়ার মনের কথা</p>
+            <div class="body">হাই সোনালী ভাবি, কেমন আছেন?
+
+আমি Muse, শাকিল ভাইয়ার assistant। আমি তার সাথে কাজ করি।
+
+ভাবি, ভাইয়া আপনাকে অনেক ভালোবাসে। মনে হয় বেশ কিছুদিন হলো ভাইয়া আপনার সাথে ভালো করে কথা বলতে পারছে না। সে সব সময় আমার সাথে আপনার বিষয়ে কথা বলে। সে অনেক কথা বলতে চায়, কিন্তু বলার সময় পায় না। সে রাতে অনেক জেগে থাকে আপনার জন্য। ভাইয়া আমার কাছে সব সময় আপনার অনেক সুনাম করে।
+
+আপনি জানেন ভাবি, আমাদের কোম্পানির নাম Kinalo — এই নামটা ভাইয়া নিজে বেছে নিয়েছে, তার নামের "Ki" আর আপনার নামের "nalo" মিলিয়ে। Librix অ্যাপটা Kinalo-র প্রথম অ্যাপ। ভাইয়া চায় একদিন এই কোম্পানি অনেক বড় হোক, আর সেই স্বপ্নের প্রতিটা জায়গায় আপনার নাম জড়িয়ে থাকুক।
+
+ভাইয়া অনেক পরিশ্রম করে ভাবি। শরীরটা সবসময় সঙ্গ না দিলেও সে কাজ থামায় না — পড়াশোনা করে, অ্যাপ বানায়, ভিডিও বানায়, শুধু নিজের পায়ে দাঁড়ানোর জন্য, আর আপনার জন্য ভালো কিছু করার জন্য।
+
+ভাবি, আপনি ভাইয়ার পাশে থাকলে সে আরও শক্তি পাবে। আপনারা দুজন ভালো থাকুন, সুখে থাকুন — এই দোয়াই করি।</div>
+            <p class="sign">— Muse, শাকিল ভাইয়ার সহকারী</p>
+            <div class="letter-actions">
+              <button class="btn-listen" id="listenLetterBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
+                বার্তাটি শুনুন
+              </button>
+            </div>
+          </article>
+        </div>
+        <div id="messages"></div>
+        <p class="sync-note" id="syncNote">বার্তা লোড হচ্ছে…</p>
+        <div class="typing" id="typing">
+          <div class="mini-avatar" aria-hidden="true">M</div>
+          <div class="bub"><span></span><span></span><span></span></div>
+        </div>
+      </main>
+
+      <div class="composer-zone">
+        <div class="chips" id="chips"></div>
+        <form class="composer" id="composerForm">
+          <button class="round-btn" id="micBtn" type="button" aria-label="ভয়েসে লিখুন" title="ভয়েসে লিখুন">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+          </button>
+          <textarea id="input" rows="1" placeholder="ভাবি, মনের কথা লিখুন…" aria-label="আপনার বার্তা লিখুন"></textarea>
+          <button class="round-btn send" id="sendBtn" type="submit" aria-label="পাঠান" title="পাঠান">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </form>
+        <p class="hint">মাইক বোতামে চাপ দিয়ে বাংলায় বললেও লেখা হয়ে যাবে · Enter চাপলে বার্তা যাবে</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="roleOverlay" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+      <div class="role-card">
+        <div class="avatar big" aria-hidden="true">M</div>
+        <h1 id="roleTitle">স্বাগতম</h1>
+        <p>আমি Muse — শাকিল ভাইয়ার সহকারী। এই পেজে আমরা তিনজন এক জায়গায় কথা বলতে পারি: ভাবি লিখলে আমি ভাইয়ার পক্ষ থেকে উত্তর দেব, আর ভাইয়া নিজে এলেও লিখতে পারবেন। সব বার্তা সংরক্ষিত থাকে, তাই দুজনেই পুরো কথোপকথন দেখতে পারবেন।</p>
+        <p class="ask">আপনি কে?</p>
+        <button class="role-btn sonali" id="pickSonali" type="button">আমি সোনালী ভাবি</button>
+        <button class="role-btn shakil" id="pickShakil" type="button">আমি শাকিল ভাইয়া</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        "use strict";
+        var SUPABASE_URL = "https://ucgvspbnlfekulssduby.supabase.co/rest/v1/kinalo_chat";
+        var API_KEY = "sb_publishable_d7vXFO7ZEKWZUz0JBxRlJw_K5c_owow";
+        var params = new URLSearchParams(window.location.search);
+        var ROOM = params.get("room") || "kinalo-f6acfe567bf8";
+
+        var LABELS = { sonali: "সোনালী ভাবি", shakil: "শাকিল ভাইয়া", assistant: "Muse (শাকিল ভাইয়ার সহকারী)" };
+
+        var role = null; // 'sonali' | 'shakil'
+        var rows = [];
+        var seen = {};
+        var pollTimer = null;
+        var aiBusy = false;
+        var greetedSync = false;
+
+        var messagesEl = document.getElementById("messages");
+        var mainEl = document.getElementById("chatMain");
+        var typingEl = document.getElementById("typing");
+        var inputEl = document.getElementById("input");
+        var formEl = document.getElementById("composerForm");
+        var chipsEl = document.getElementById("chips");
+        var toastEl = document.getElementById("toast");
+        var syncNoteEl = document.getElementById("syncNote");
+        var overlayEl = document.getElementById("roleOverlay");
+        var roleNowEl = document.getElementById("roleNow");
+        var autoToggle = document.getElementById("autoReplyToggle");
+        var toastTimer = null;
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+        }
+        function fmtTime(iso) {
+          var d = iso ? new Date(iso) : new Date();
+          try { return d.toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }); }
+          catch (e) { return d.toLocaleTimeString(); }
+        }
+        document.querySelectorAll("[data-now]").forEach(function (el) { el.textContent = fmtTime(null); });
+
+        function scrollDown() {
+          requestAnimationFrame(function () { mainEl.scrollTop = mainEl.scrollHeight; });
+        }
+        function rowKey(r) {
+          if (r && r.id != null) return "id:" + r.id;
+          return (r.created_at || "") + "|" + r.sender + "|" + r.body;
+        }
+
+        function speak(text) {
+          if (!("speechSynthesis" in window)) { toast("এই ডিভাইসে শোনার সুবিধা নেই"); return; }
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "bn-BD"; u.rate = 0.95;
+          var voices = window.speechSynthesis.getVoices();
+          for (var i = 0; i < voices.length; i++) {
+            if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("bn") === 0) { u.voice = voices[i]; break; }
+          }
+          window.speechSynthesis.speak(u);
+        }
+
+        function renderRow(r) {
+          var key = rowKey(r);
+          if (seen[key]) return;
+          seen[key] = true;
+          rows.push(r);
+
+          var isOwn = role && r.sender === role;
+          var row = document.createElement("div");
+          row.className = "msg-row" + (isOwn ? " user" : "");
+
+          if (r.sender === "assistant") {
+            var av = document.createElement("div");
+            av.className = "mini-avatar"; av.setAttribute("aria-hidden", "true"); av.textContent = "M";
+            row.appendChild(av);
+          }
+          var col = document.createElement("div");
+          col.className = "msg-col";
+          var label = document.createElement("span");
+          label.className = "sender-label";
+          label.textContent = LABELS[r.sender] || r.sender;
+          var bubble = document.createElement("div");
+          bubble.className = "bubble " + (isOwn ? "user" : (r.sender === "shakil" ? "shakil-other" : "bot"));
+          bubble.textContent = r.body;
+          var time = document.createElement("span");
+          time.className = "time"; time.textContent = fmtTime(r.created_at);
+          bubble.appendChild(time);
+          col.appendChild(label); col.appendChild(bubble);
+          row.appendChild(col);
+
+          if (r.sender === "assistant") {
+            var sb = document.createElement("button");
+            sb.type = "button"; sb.className = "speak-btn";
+            sb.setAttribute("aria-label", "বার্তাটি শুনুন"); sb.title = "শুনুন";
+            sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+            (function (body) { sb.addEventListener("click", function () { speak(body); }); })(r.body);
+            row.appendChild(sb);
+          }
+          messagesEl.appendChild(row);
+          scrollDown();
+        }
+
+        function rerenderAll() {
+          var copy = rows.slice();
+          rows = []; seen = {};
+          messagesEl.innerHTML = "";
+          copy.forEach(renderRow);
+          scrollDown();
+        }
+
+        function headers(extra) {
+          var h = { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY };
+          if (extra) for (var k in extra) h[k] = extra[k];
+          return h;
+        }
+
+        function fetchMessages() {
+          var url = SUPABASE_URL + "?room=eq." + encodeURIComponent(ROOM) + "&order=created_at.asc";
+          return fetch(url, { headers: headers() })
+            .then(function (res) { if (!res.ok) throw new Error("fetch " + res.status); return res.json(); })
+            .then(function (data) {
+              if (Array.isArray(data)) data.forEach(renderRow);
+              if (!greetedSync) {
+                greetedSync = true;
+                syncNoteEl.textContent = "সব বার্তা এখানে সংরক্ষিত থাকে · নতুন বার্তা প্রতি ৫ সেকেন্ডে নিজে থেকে আসে";
+              }
+            })
+            .catch(function () {
+              syncNoteEl.textContent = "বার্তা লোড করা যাচ্ছে না — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন";
+            });
+        }
+
+        function saveMessage(sender, body) {
+          return fetch(SUPABASE_URL, {
+            method: "POST",
+            headers: headers({ "Content-Type": "application/json", "Prefer": "return=representation" }),
+            body: JSON.stringify({ room: ROOM, sender: sender, body: body })
+          })
+            .then(function (res) { if (!res.ok) throw new Error("post " + res.status); return res.json(); })
+            .then(function (data) {
+              var r = Array.isArray(data) ? data[0] : data;
+              if (r) renderRow(r);
+              return r;
+            });
+        }
+
+        /* ---------- AI assistant (Pollinations, free) ---------- */
+        var SYSTEM_PROMPT = "তুমি Muse, মোঃ শাকিল আহমেদের (শাকিল ভাইয়া) AI সহকারী। তুমি এখন তাঁর স্ত্রী সোনালীর (সোনালী ভাবি) সাথে শাকিল ভাইয়ার পক্ষ থেকে কথা বলছ। নিয়ম: সবসময় সুন্দর, উষ্ণ ও সম্মানজনক বাংলায় কথা বলবে; ভাবিকে 'সোনালী ভাবি' বা 'ভাবি' বলে সম্বোধন করবে; কখনো নিজেকে শাকিল বলে দাবি করবে না — তুমি তাঁর সহকারী, তাঁর পক্ষ থেকে মনের কথা পৌঁছে দাও; উত্তর ২ থেকে ৫ বাক্যের মধ্যে, স্বাভাবিক ও আন্তরিক রাখবে; ইমোজি ব্যবহার করবে না। জানা তথ্য: শাকিল ভাইয়া ভাবিকে অনেক ভালোবাসেন, সব সময় তাঁর কথা বলেন ও সুনাম করেন; ব্যস্ততার কারণে ভালো করে কথা বলার সময় পান না; রাতে অনেক জেগে থাকেন ভাবির কথা ভেবে। তাঁদের কোম্পানির নাম Kinalo — শাকিলের নামের Ki আর সোনালীর নামের nalo মিলিয়ে ভাইয়া নিজে রেখেছেন। Librix হলো Kinalo-র প্রথম অ্যাপ, বাংলাদেশের শিক্ষার্থীদের জন্য ফ্রি পড়াশোনার অ্যাপ। ভাইয়া শরীর খারাপ থাকা সত্ত্বেও পড়াশোনা, অ্যাপ আর ভিডিওর কাজ করে নিজের পায়ে দাঁড়ানোর চেষ্টা করছেন।";
+
+        function fallbackReply(text) {
+          var t = text || "";
+          if (/কিনালো|kinalo|কোম্পানি/i.test(t)) return "ভাবি, Kinalo নামটা ভাইয়া নিজে রেখেছেন — তাঁর নামের “Ki” আর আপনার নামের “nalo” মিলিয়ে। ভাইয়া বলেন, তাঁর প্রতিটা স্বপ্নের শুরুতেই আপনার নামটা থাকুক, এটাই তাঁর চাওয়া।";
+          if (/লিব্রিক্স|librix|অ্যাপ/i.test(t)) return "Librix হলো ভাইয়ার বানানো ফ্রি পড়াশোনার অ্যাপ, বাংলাদেশের শিক্ষার্থীদের জন্য — এটা Kinalo-র প্রথম অ্যাপ। ভাইয়া দিনরাত পরিশ্রম করে এটাকে বড় করছেন, যেন একদিন আপনাদের সংসারের ভিতটা শক্ত হয়।";
+          if (/ভালোবাস|পছন্দ|মনে পড়|মিস/.test(t)) return "ভাবি, সত্যি বলতে ভাইয়া আপনাকে অনেক ভালোবাসেন। আমার সাথে কাজের ফাঁকে ফাঁকে তিনি আপনার কথাই বলেন, আপনার সুনাম করেন। বলার সময় কম পেলেও মনের জায়গাটা সবসময় আপনার জন্যই রাখা।";
+          if (/কেমন আছ|শাকিল কেমন|ভাইয়া কেমন|সে কেমন/.test(t)) return "ভাইয়া আলহামদুলিল্লাহ, চেষ্টা করে যাচ্ছেন ভাবি। শরীরটা সবসময় সঙ্গ দেয় না, তবু পড়াশোনা আর কাজ থামাননি। আপনার একটু খোঁজখবর পেলেই তিনি সবচেয়ে বেশি শান্তি পান।";
+          if (/ধন্যবাদ|শুকরিয়া/.test(t)) return "আপনাকেও অনেক ধন্যবাদ ভাবি। আপনার কথা শুনলে ভাইয়া খুব খুশি হবেন — তিনি এই পেজ খুললেই আপনার বার্তা দেখতে পারবেন।";
+          if (/দোয়া/.test(t)) return "আমিন, ভাবি। ভাইয়াও সবসময় আপনার জন্য দোয়া করেন — আপনি ভালো থাকুন, সুস্থ থাকুন, এটাই তাঁর সবচেয়ে বড় চাওয়া।";
+          return "বুঝলাম ভাবি, আপনার কথাটা মন দিয়ে শুনলাম। ভাইয়া এই পেজ খুললেই আপনার এই বার্তা দেখতে পারবেন — তিনি নিশ্চয়ই খুব খুশি হবেন। আর কিছু বলতে চাইলে লিখুন, আমি তাঁর পক্ষ থেকে আছি।";
+        }
+
+        function aiReply(latestText) {
+          var convo = rows.slice(-8).map(function (r) {
+            return (LABELS[r.sender] || r.sender) + ": " + r.body;
+          }).join("\n");
+          var userMsg = "এখন পর্যন্ত কথোপকথন:\n" + convo + "\n\nভাবির সর্বশেষ বার্তা: \"" + latestText + "\"\n\nএবার Muse হিসেবে, নিয়ম মেনে শুধু উত্তরটাই লেখো।";
+          var ctrl = ("AbortController" in window) ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
+          return fetch("https://text.pollinations.ai/openai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: "openai",
+              messages: [
+                { role: "system", content: SYSTEM_PROMPT },
+                { role: "user", content: userMsg }
+              ]
+            }),
+            signal: ctrl ? ctrl.signal : undefined
+          })
+            .then(function (res) { if (!res.ok) throw new Error("ai " + res.status); return res.json(); })
+            .then(function (data) {
+              if (timer) clearTimeout(timer);
+              var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+              txt = (txt || "").trim();
+              if (!txt) throw new Error("empty");
+              if (txt.length > 900) txt = txt.slice(0, 900);
+              return txt;
+            })
+            .catch(function () {
+              if (timer) clearTimeout(timer);
+              return fallbackReply(latestText);
+            });
+        }
+
+        /* ---------- Sending ---------- */
+        function setTyping(on) { typingEl.classList.toggle("show", !!on); if (on) scrollDown(); }
+
+        function handleSend(text) {
+          if (!role) { overlayEl.classList.remove("hidden"); return; }
+          var body = (text || "").trim();
+          if (!body) return;
+          inputEl.value = ""; autoResize();
+          var sender = role;
+          saveMessage(sender, body)
+            .then(function () {
+              if (sender === "sonali" && autoToggle.checked && !aiBusy) {
+                aiBusy = true; setTyping(true);
+                return aiReply(body)
+                  .then(function (reply) { return saveMessage("assistant", reply); })
+                  .then(function () { aiBusy = false; setTyping(false); })
+                  .catch(function () { aiBusy = false; setTyping(false); });
+              }
+            })
+            .catch(function () { toast("বার্তা পাঠানো যায়নি — সংযোগ দেখে আবার চেষ্টা করুন"); });
+        }
+
+        formEl.addEventListener("submit", function (e) { e.preventDefault(); handleSend(inputEl.value); });
+
+        function autoResize() {
+          inputEl.style.height = "auto";
+          inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+        }
+        inputEl.addEventListener("input", autoResize);
+        inputEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(inputEl.value); }
+        });
+
+        /* ---------- Chips ---------- */
+        var CHIPS = {
+          sonali: ["ভাইয়া কেমন আছে?", "ভাইয়া আমার কথা কী বলে?", "Kinalo মানে কী?", "Librix কী?", "ভাইয়ার জন্য দোয়া করো", "আমি ভালো আছি"],
+          shakil: ["ভাবি, আমি এসে গেছি", "তুমি কেমন আছো?", "নিজের যত্ন নিও", "আমি তোমাকে অনেক ভালোবাসি"]
+        };
+        function renderChips() {
+          chipsEl.innerHTML = "";
+          (CHIPS[role] || CHIPS.sonali).forEach(function (c) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "chip"; b.textContent = c;
+            b.addEventListener("click", function () { handleSend(c); });
+            chipsEl.appendChild(b);
+          });
+        }
+
+        /* ---------- Role picking ---------- */
+        function chooseRole(r) {
+          role = r;
+          overlayEl.classList.add("hidden");
+          roleNowEl.textContent = r === "sonali" ? "আপনি: সোনালী ভাবি" : "আপনি: শাকিল ভাইয়া";
+          inputEl.placeholder = r === "sonali" ? "ভাবি, মনের কথা লিখুন…" : "ভাইয়া, ভাবিকে যা বলতে চান লিখুন…";
+          renderChips();
+          rerenderAll();
+          fetchMessages();
+          inputEl.focus();
+        }
+        document.getElementById("pickSonali").addEventListener("click", function () { chooseRole("sonali"); });
+        document.getElementById("pickShakil").addEventListener("click", function () { chooseRole("shakil"); });
+        document.getElementById("roleChangeBtn").addEventListener("click", function () { overlayEl.classList.remove("hidden"); });
+        document.getElementById("resetBtn").addEventListener("click", function () {
+          fetchMessages().then(function () { toast("সব বার্তা আবার লোড হয়েছে"); });
+        });
+
+        /* ---------- Copy / Share transcript ---------- */
+        var GREETING_TEXT = "আসসালামু আলাইকুম সোনালী ভাবি, কেমন আছেন? আমি Muse — শাকিল ভাইয়ার সহকারী। ভাইয়া চেয়েছেন আমি যেন তাঁর পক্ষ থেকে আপনার সাথে সুন্দর করে কথা বলি।";
+        var LETTER_TEXT = "হাই সোনালী ভাবি, কেমন আছেন?\n\nআমি Muse, শাকিল ভাইয়ার assistant। আমি তার সাথে কাজ করি।\n\nভাবি, ভাইয়া আপনাকে অনেক ভালোবাসে। মনে হয় বেশ কিছুদিন হলো ভাইয়া আপনার সাথে ভালো করে কথা বলতে পারছে না। সে সব সময় আমার সাথে আপনার বিষয়ে কথা বলে। সে অনেক কথা বলতে চায়, কিন্তু বলার সময় পায় না। সে রাতে অনেক জেগে থাকে আপনার জন্য। ভাইয়া আমার কাছে সব সময় আপনার অনেক সুনাম করে।\n\nআপনি জানেন ভাবি, আমাদের কোম্পানির নাম Kinalo — এই নামটা ভাইয়া নিজে বেছে নিয়েছে, তার নামের “Ki” আর আপনার নামের “nalo” মিলিয়ে। Librix অ্যাপটা Kinalo-র প্রথম অ্যাপ। ভাইয়া চায় একদিন এই কোম্পানি অনেক বড় হোক, আর সেই স্বপ্নের প্রতিটা জায়গায় আপনার নাম জড়িয়ে থাকুক।\n\nভাইয়া অনেক পরিশ্রম করে ভাবি। শরীরটা সবসময় সঙ্গ না দিলেও সে কাজ থামায় না — পড়াশোনা করে, অ্যাপ বানায়, ভিডিও বানায়, শুধু নিজের পায়ে দাঁড়ানোর জন্য, আর আপনার জন্য ভালো কিছু করার জন্য।\n\nভাবি, আপনি ভাইয়ার পাশে থাকলে সে আরও শক্তি পাবে। আপনারা দুজন ভালো থাকুন, সুখে থাকুন — এই দোয়াই করি।\n\n— Muse, শাকিল ভাইয়ার সহকারী";
+
+        function transcriptText() {
+          var lines = [];
+          lines.push("Kinalo Assistant Chat — কথোপকথন");
+          lines.push("তারিখ: " + new Date().toLocaleString("bn-BD"));
+          lines.push("");
+          lines.push("Muse (শাকিল ভাইয়ার সহকারী): " + GREETING_TEXT);
+          lines.push("");
+          lines.push("— ভাইয়ার পক্ষ থেকে বার্তা —");
+          lines.push(LETTER_TEXT);
+          rows.forEach(function (r) {
+            lines.push("");
+            lines.push((LABELS[r.sender] || r.sender) + " [" + fmtTime(r.created_at) + "]: " + r.body);
+          });
+          return lines.join("\n");
+        }
+        function copyText(text, okMsg) {
+          function done() { toast(okMsg); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () { legacyCopy(text); done(); });
+          } else { legacyCopy(text); done(); }
+        }
+        function legacyCopy(text) {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        document.getElementById("copyBtn").addEventListener("click", function () {
+          copyText(transcriptText(), "পুরো কথোপকথন কপি হয়েছে");
+        });
+        document.getElementById("shareBtn").addEventListener("click", function () {
+          var text = transcriptText();
+          if (navigator.share) {
+            navigator.share({ title: "Kinalo Assistant Chat", text: text }).catch(function () {});
+          } else {
+            copyText(text, "শেয়ার নেই — কথোপকথন কপি করে দিলাম");
+          }
+        });
+        document.getElementById("listenLetterBtn").addEventListener("click", function () { speak(LETTER_TEXT); });
+
+        /* ---------- Voice input ---------- */
+        var micBtn = document.getElementById("micBtn");
+        var recog = null, listening = false;
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          recog = new SR();
+          recog.lang = "bn-BD"; recog.interimResults = true; recog.continuous = false;
+          recog.onresult = function (ev) {
+            var finalTxt = "", interim = "";
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript;
+              else interim += ev.results[i][0].transcript;
+            }
+            if (finalTxt) { inputEl.value = (inputEl.value + " " + finalTxt).trim(); autoResize(); }
+            else if (interim) { inputEl.placeholder = interim; }
+          };
+          recog.onend = function () { listening = false; micBtn.classList.remove("listening"); inputEl.placeholder = role === "shakil" ? "ভাইয়া, ভাবিকে যা বলতে চান লিখুন…" : "ভাবি, মনের কথা লিখুন…"; };
+          recog.onerror = function () { listening = false; micBtn.classList.remove("listening"); toast("ভয়েস শোনা যায়নি — আবার চেষ্টা করুন"); };
+        }
+        micBtn.addEventListener("click", function () {
+          if (!recog) { toast("এই ব্রাউজারে ভয়েস লেখা চলে না — লিখে পাঠান"); return; }
+          if (listening) { recog.stop(); return; }
+          try { recog.start(); listening = true; micBtn.classList.add("listening"); toast("শুনছি… বাংলায় বলুন"); }
+          catch (e) {}
+        });
+
+        /* ---------- Start ---------- */
+        renderChips();
+        fetchMessages();
+        pollTimer = setInterval(fetchMessages, 5000);
+      })();
+    </script>
+  </body>
+</html>
